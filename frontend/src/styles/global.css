@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-black: #000000;
+  --color-brand-white: #ffffff;
+  --color-brand-green: #00ff00;
+  --color-brand-pink: #ff00ff;
+  
+  --shadow-hard: 4px 4px 0px 0px #000;
+}
+
+@layer base {
+  body {
+    @apply bg-brand-white text-brand-black font-sans antialiased;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-bold uppercase tracking-tight;
+  }
+}
+
+@layer utilities {
+  .brutalist-card {
+    @apply bg-brand-white border-2 border-brand-black p-6;
+    box-shadow: var(--shadow-hard);
+  }
+  
+  .brutalist-btn {
+    @apply inline-block px-6 py-3 bg-brand-white text-brand-black border-2 border-brand-black font-bold uppercase hover:bg-brand-black hover:text-brand-white transition-colors duration-100 cursor-pointer;
+    box-shadow: var(--shadow-hard);
+  }
+  
+  .brutalist-btn:active {
+    box-shadow: 2px 2px 0px 0px #000;
+    transform: translate(2px, 2px);
+  }
+
+  .brutalist-input {
+    @apply w-full px-4 py-3 bg-brand-white border-2 border-brand-black focus:outline-none focus:ring-0 focus:bg-gray-50;
+    box-shadow: 2px 2px 0px 0px #000;
+  }
+}

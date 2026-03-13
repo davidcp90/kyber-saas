@@ -1,0 +1,19 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { SignUpForm } from '../components/features/auth/AuthForms';
+---
+
+<Layout title="Sign Up | Kyber SaaS">
+  <main class="min-h-screen flex items-center justify-center p-8 bg-[radial-gradient(#000_1px,transparent_1px)] [background-size:16px_16px]">
+    <div class="w-full max-w-md">
+      <div class="mb-8 text-center">
+        <h1 class="text-4xl font-black uppercase mb-2">Sign Up</h1>
+        <a href="/" class="text-sm font-mono underline hover:no-underline">Back to Home</a>
+      </div>
+      <SignUpForm client:load />
+      <div class="text-center mt-4">
+        <a href="/login" class="font-mono text-sm underline hover:no-underline">Already have an account? Login</a>
+      </div>
+    </div>
+  </main>
+</Layout>
