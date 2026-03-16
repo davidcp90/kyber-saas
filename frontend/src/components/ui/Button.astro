@@ -1,9 +1,25 @@
 ---
-const { href, class: className, ...props } = Astro.props;
+interface Props {
+  href?: string;
+  class?: string;
+  variant?: 'default' | 'primary' | 'brand-primary' | 'brand-secondary';
+  [key: string]: unknown;
+}
+
+const { href, class: className, variant = 'default', ...props } = Astro.props;
 
 const Tag = href ? 'a' : 'button';
+
+const variantClass = {
+  default: 'brutalist-btn',
+  primary: 'brutalist-btn bg-black text-white hover:bg-white hover:text-black shadow-[4px_4px_0px_0px_#000]',
+  'brand-primary': 'brutalist-btn-brand-primary',
+  'brand-secondary': 'brutalist-btn-brand-secondary',
+}[variant];
+
+const baseClass = className ? `${variantClass} ${className}` : variantClass;
 ---
 
-<Tag href={href} class={`brutalist-btn ${className}`} {...props}>
+<Tag href={href} class={baseClass} {...props}>
   <slot />
 </Tag>

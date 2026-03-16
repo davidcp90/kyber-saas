@@ -1,0 +1,50 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { createAuthClient } from "better-auth/client"
+import { OrgOnboardingForm } from '../components/features/onboarding/OrgOnboardingForm';
+
+const authClient = createAuthClient({
+    baseURL: "http://localhost:3000"
+})
+
+const cookie = Astro.request.headers.get('cookie');
+const { data: session } = await authClient.getSession({
+    fetchOptions: {
+        headers: { cookie: cookie || '' }
+    }
+});
+
+if (!session) {
+    return Astro.redirect('/login');
+}
+
+// Check if user already has an active org
+const orgRes = await fetch('http://localhost:3000/api/v1/organizations/me', {
+    headers: { cookie: cookie || '' },
+});
+
+if (orgRes.ok) {
+    return Astro.redirect('/dashboard');
+}
+
+const orgBody = await orgRes.json().catch(() => ({}));
+const isNoActiveOrg =
+    orgBody?.message?.error === 'NO_ACTIVE_ORG' ||
+    orgBody?.error === 'NO_ACTIVE_ORG';
+
+if (!isNoActiveOrg && orgRes.status !== 403) {
+    return Astro.redirect('/dashboard');
+}
+---
+
+<Layout title="Get Started | Kyber SaaS">
+  <main class="min-h-screen flex items-center justify-center p-8 bg-[radial-gradient(#000_1px,transparent_1px)] [background-size:16px_16px]">
+    <div class="w-full max-w-lg">
+      <div class="mb-8 text-center">
+        <h1 class="text-4xl font-black uppercase mb-2">Get Started</h1>
+        <p class="font-mono text-sm">Create or join an organization to continue</p>
+      </div>
+      <OrgOnboardingForm client:load userEmail={session.user.email} />
+    </div>
+  </main>
+</Layout>

@@ -10,11 +10,11 @@ export declare class SettingsController {
     private resolveSession;
     getMe(req: any): Promise<{
         user: {
-            email: string;
-            id: string;
-            createdAt: Date;
             name: string;
             image: string | null;
+            id: string;
+            email: string;
+            createdAt: Date;
         };
         preferences: {
             emailMarketing: boolean;
@@ -23,9 +23,9 @@ export declare class SettingsController {
         };
     }>;
     updateProfile(req: any, dto: UpdateProfileDto): Promise<{
-        id: string;
         name: string;
         image: string | null;
+        id: string;
     }>;
     updateEmail(req: any, dto: UpdateEmailDto): Promise<{
         email: string;

@@ -13,13 +13,15 @@ export function SignUpForm() {
 
     const handleSignUp = async () => {
         setLoading(true);
+        const params = new URLSearchParams(window.location.search);
+        const redirect = params.get('redirect');
         const { data, error } = await authClient.signUp.email({
             email,
             password,
             name,
         }, {
             onSuccess: () => {
-                window.location.href = "/dashboard";
+                window.location.href = redirect || "/dashboard";
             },
             onError: (ctx) => {
                 alert(ctx.error.message);
@@ -68,12 +70,14 @@ export function SignInForm() {
 
     const handleSignIn = async () => {
         setLoading(true);
+        const params = new URLSearchParams(window.location.search);
+        const redirect = params.get('redirect');
         const { data, error } = await authClient.signIn.email({
             email,
             password,
         }, {
             onSuccess: () => {
-                window.location.href = "/dashboard";
+                window.location.href = redirect || "/dashboard";
             },
             onError: (ctx) => {
                 alert(ctx.error.message);

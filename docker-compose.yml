@@ -6,14 +6,15 @@ services:
       POSTGRES_PASSWORD: password
       POSTGRES_DB: kyber_db
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
 
   backend:
     build:
-      context: ./backend
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: backend/Dockerfile
+    command: sh -c "npx prisma generate && pnpm run start:dev"
     ports:
       - "3000:3000"
     environment:
@@ -24,13 +25,14 @@ services:
     depends_on:
       - postgres
     volumes:
-      - ./backend:/usr/src/app
-      - /usr/src/app/node_modules
+      - ./backend:/app/backend
+      - /app/node_modules
+      - /app/backend/node_modules
 
   frontend:
     build:
-      context: ./frontend
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: frontend/Dockerfile
     ports:
       - "4321:4321"
     environment:
@@ -38,8 +40,9 @@ services:
     depends_on:
       - backend
     volumes:
-      - ./frontend:/usr/src/app
-      - /usr/src/app/node_modules
+      - ./frontend:/app/frontend
+      - /app/node_modules
+      - /app/frontend/node_modules
 
 volumes:
   pgdata:

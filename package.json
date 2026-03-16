@@ -1,0 +1,29 @@
+{
+  "name": "kyber",
+  "private": true,
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+
+    "db": "docker compose -f docker-compose.dev.yml up -d",
+    "db:down": "docker compose -f docker-compose.dev.yml down",
+    "db:reset": "docker compose -f docker-compose.dev.yml down -v",
+    "be": "pnpm --filter backend run start:dev",
+    "fe": "pnpm --filter frontend run dev",
+
+    "migrate": "pnpm --filter backend exec npx prisma migrate dev",
+    "migrate:new": "pnpm --filter backend exec npx prisma migrate dev --name",
+    "db:generate": "pnpm --filter backend exec npx prisma generate",
+    "studio": "pnpm --filter backend exec npx prisma studio --port 5555",
+
+    "prod:up": "docker compose up -d --build",
+    "prod:down": "docker compose down",
+    "prod:reset": "docker compose down -v",
+    "prod:logs": "docker compose logs -f",
+
+    "test": "pnpm -r run test",
+    "test:e2e": "pnpm --filter backend run test:e2e",
+    "lint": "pnpm -r run lint",
+    "format": "pnpm -r run format",
+    "build": "pnpm -r run build"
+  }
+}

@@ -6,6 +6,8 @@ import { AppService } from './app.service';
 import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
 import { SettingsModule } from './settings/settings.module';
+import { OrganizationsModule } from './organizations/organizations.module';
+import { InvitesModule } from './invites/invites.module';
 import * as bodyParser from 'body-parser';
 
 @Module({
@@ -14,6 +16,8 @@ import * as bodyParser from 'body-parser';
     PrismaModule,
     AuthModule,
     SettingsModule,
+    OrganizationsModule,
+    InvitesModule,
   ],
   controllers: [AppController],
   providers: [

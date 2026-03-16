@@ -1,0 +1,41 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { InviteAccept } from '../../components/features/invites/InviteAccept';
+
+const { token } = Astro.params;
+
+const inviteRes = await fetch(`http://localhost:3000/api/v1/invites/${token}`);
+
+let inviteData: any = null;
+let notFound = false;
+
+if (inviteRes.ok) {
+    inviteData = await inviteRes.json();
+} else {
+    notFound = true;
+}
+---
+
+<Layout title="Accept Invite | Kyber SaaS">
+  <main class="min-h-screen flex items-center justify-center p-8 bg-[radial-gradient(#000_1px,transparent_1px)] [background-size:16px_16px]">
+    <div class="w-full max-w-md">
+      {notFound ? (
+        <div class="border-2 border-black bg-white p-8 shadow-[4px_4px_0px_0px_#000]">
+          <h1 class="text-2xl font-black uppercase mb-4">Invite Not Found</h1>
+          <p class="font-mono text-sm mb-6">This invite link is invalid or has been revoked.</p>
+          <a href="/dashboard" class="brutalist-btn inline-block">Go to Dashboard</a>
+        </div>
+      ) : (
+        <InviteAccept
+          client:load
+          organizationName={inviteData.organizationName}
+          invitedEmail={inviteData.invitedEmail}
+          expiresAt={inviteData.expiresAt}
+          alreadyAccepted={inviteData.alreadyAccepted}
+          expired={inviteData.expired}
+          token={token!}
+        />
+      )}
+    </div>
+  </main>
+</Layout>

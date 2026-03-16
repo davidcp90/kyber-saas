@@ -1,0 +1,153 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Button from '../components/ui/Button.astro';
+import Card from '../components/ui/Card.astro';
+
+const snippetColors = `@theme {
+  --color-brand-black: #000000;
+  --color-brand-white: #ffffff;
+  --color-brand-primary: #00ff00;  /* change to switch primary color */
+  --color-brand-secondary: #ff00ff; /* change to switch secondary color */
+}`;
+const snippetTypography = 'h1, h2, ... { @apply font-bold uppercase tracking-tight; }';
+---
+
+<Layout title="Design system | Kyber SaaS">
+  <main class="min-h-screen bg-[#f0f0f0] p-8 md:p-12">
+    <div class="max-w-4xl mx-auto space-y-12">
+      <header class="border-2 border-black bg-white p-6 shadow-[4px_4px_0px_0px_#000]">
+        <h1 class="text-4xl md:text-5xl font-black uppercase tracking-tight mb-2">Design system</h1>
+        <p class="font-mono text-sm text-black/80">Components and tokens for the Kyber brutalist UI. Use these classes and components for consistency.</p>
+        <a href="/" class="inline-block mt-4 text-sm font-mono underline hover:no-underline">← Back to home</a>
+      </header>
+
+      <!-- Colors -->
+      <section class="border-2 border-black bg-white p-6 shadow-[4px_4px_0px_0px_#000]">
+        <h2 class="text-2xl font-bold uppercase tracking-tight border-b-2 border-black pb-2 mb-6">Colors</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+          <div class="border-2 border-black bg-brand-black h-24 shadow-[4px_4px_0px_0px_#000] flex items-end p-2">
+            <span class="font-mono text-xs text-white">--color-brand-black</span>
+          </div>
+          <div class="border-2 border-black bg-brand-white h-24 shadow-[4px_4px_0px_0px_#000] flex items-end p-2">
+            <span class="font-mono text-xs text-black">--color-brand-white</span>
+          </div>
+          <div class="border-2 border-black bg-brand-primary h-24 shadow-[4px_4px_0px_0px_#000] flex items-end p-2">
+            <span class="font-mono text-xs text-black">--color-brand-primary</span>
+          </div>
+          <div class="border-2 border-black bg-brand-secondary h-24 shadow-[4px_4px_0px_0px_#000] flex items-end p-2">
+            <span class="font-mono text-xs text-black">--color-brand-secondary</span>
+          </div>
+          <div class="border-2 border-black bg-[#ff0000] h-24 shadow-[4px_4px_0px_0px_#000] flex items-end p-2">
+            <span class="font-mono text-xs text-white">Error #ff0000</span>
+          </div>
+        </div>
+        <pre class="mt-4 p-4 bg-gray-100 border-2 border-black font-mono text-xs overflow-x-auto"><code set:html={snippetColors}></code></pre>
+      </section>
+
+      <!-- Shadows -->
+      <section class="border-2 border-black bg-white p-6 shadow-[4px_4px_0px_0px_#000]">
+        <h2 class="text-2xl font-bold uppercase tracking-tight border-b-2 border-black pb-2 mb-6">Shadows</h2>
+        <div class="flex flex-wrap gap-8">
+          <div class="border-2 border-black bg-white p-6 w-40 h-24 shadow-[4px_4px_0px_0px_#000] flex items-end">
+            <span class="font-mono text-xs">--shadow-hard (4px)</span>
+          </div>
+          <div class="border-2 border-black bg-white p-6 w-40 h-24 shadow-[2px_2px_0px_0px_#000] flex items-end">
+            <span class="font-mono text-xs">2px variant</span>
+          </div>
+        </div>
+        <pre class="mt-4 p-4 bg-gray-100 border-2 border-black font-mono text-xs overflow-x-auto"><code>box-shadow: var(--shadow-hard);  /* 4px 4px 0px 0px #000 */
+box-shadow: 2px 2px 0px 0px #000;</code></pre>
+      </section>
+
+      <!-- Typography -->
+      <section class="border-2 border-black bg-white p-6 shadow-[4px_4px_0px_0px_#000]">
+        <h2 class="text-2xl font-bold uppercase tracking-tight border-b-2 border-black pb-2 mb-6">Typography</h2>
+        <div class="space-y-4">
+          <div><h1 class="text-4xl font-bold uppercase tracking-tight">Heading 1</h1><span class="font-mono text-xs text-black/70">h1</span></div>
+          <div><h2 class="text-3xl font-bold uppercase tracking-tight">Heading 2</h2><span class="font-mono text-xs text-black/70">h2</span></div>
+          <div><h3 class="text-2xl font-bold uppercase tracking-tight">Heading 3</h3><span class="font-mono text-xs text-black/70">h3</span></div>
+          <div><h4 class="text-xl font-bold uppercase tracking-tight">Heading 4</h4><span class="font-mono text-xs text-black/70">h4</span></div>
+          <div><h5 class="text-lg font-bold uppercase tracking-tight">Heading 5</h5><span class="font-mono text-xs text-black/70">h5</span></div>
+          <div><h6 class="text-base font-bold uppercase tracking-tight">Heading 6</h6><span class="font-mono text-xs text-black/70">h6</span></div>
+          <p class="font-sans">Body text uses sans-serif. Use <code class="font-mono bg-gray-100 px-1 border border-black">font-mono</code> for data and code.</p>
+          <p class="font-mono text-sm">Monospace sample: 0x00ff00, #ff00ff, 42px</p>
+        </div>
+        <pre class="mt-4 p-4 bg-gray-100 border-2 border-black font-mono text-xs overflow-x-auto"><code>{snippetTypography}</code></pre>
+      </section>
+
+      <!-- Utility classes -->
+      <section class="border-2 border-black bg-white p-6 shadow-[4px_4px_0px_0px_#000]">
+        <h2 class="text-2xl font-bold uppercase tracking-tight border-b-2 border-black pb-2 mb-6">Utility classes</h2>
+        <p class="mb-6 font-mono text-sm">Use these classes for consistency. No rounded corners.</p>
+        <div class="space-y-6">
+          <div>
+            <p class="font-mono text-xs mb-2">.brutalist-card</p>
+            <div class="brutalist-card max-w-md">Card content with border and hard shadow.</div>
+          </div>
+          <div>
+            <p class="font-mono text-xs mb-2">.brutalist-btn</p>
+            <button type="button" class="brutalist-btn">Default button</button>
+          </div>
+          <div>
+            <p class="font-mono text-xs mb-2">.brutalist-input</p>
+            <input type="text" class="brutalist-input max-w-xs" placeholder="Placeholder" readonly />
+          </div>
+          <div>
+            <p class="font-mono text-xs mb-2">.brutalist-btn-brand-primary / .brutalist-btn-brand-secondary</p>
+            <button type="button" class="brutalist-btn-brand-primary mr-2">Brand primary</button>
+            <button type="button" class="brutalist-btn-brand-secondary">Brand secondary</button>
+          </div>
+        </div>
+        <pre class="mt-4 p-4 bg-gray-100 border-2 border-black font-mono text-xs overflow-x-auto"><code>&lt;div class="brutalist-card"&gt;...&lt;/div&gt;
+&lt;button class="brutalist-btn"&gt;...&lt;/button&gt;
+&lt;button class="brutalist-btn-brand-primary"&gt;...&lt;/button&gt;
+&lt;button class="brutalist-btn-brand-secondary"&gt;...&lt;/button&gt;
+&lt;input class="brutalist-input" /&gt;</code></pre>
+      </section>
+
+      <!-- Button component -->
+      <section class="border-2 border-black bg-white p-6 shadow-[4px_4px_0px_0px_#000]">
+        <h2 class="text-2xl font-bold uppercase tracking-tight border-b-2 border-black pb-2 mb-6">Button component</h2>
+        <p class="mb-6 font-mono text-sm">components/ui/Button.astro — use <code class="bg-gray-100 px-1 border border-black">href</code> for link; <code class="bg-gray-100 px-1 border border-black">variant</code>: default | primary | brand-primary | brand-secondary. Colors come from <code class="bg-gray-100 px-1 border border-black">global.css</code> — change <code class="bg-gray-100 px-1 border border-black">--color-brand-primary</code> / <code class="bg-gray-100 px-1 border border-black">--color-brand-secondary</code> to switch.</p>
+        <div class="flex flex-wrap gap-4 items-center">
+          <Button>Default</Button>
+          <Button variant="primary">Primary</Button>
+          <Button variant="brand-primary">Brand primary</Button>
+          <Button variant="brand-secondary">Brand secondary</Button>
+          <Button href="/">Link</Button>
+        </div>
+        <pre class="mt-4 p-4 bg-gray-100 border-2 border-black font-mono text-xs overflow-x-auto"><code>&lt;Button&gt;Default&lt;/Button&gt;
+&lt;Button variant="primary"&gt;Primary&lt;/Button&gt;
+&lt;Button variant="brand-primary"&gt;Brand primary&lt;/Button&gt;
+&lt;Button variant="brand-secondary"&gt;Brand secondary&lt;/Button&gt;</code></pre>
+      </section>
+
+      <!-- Card component -->
+      <section class="border-2 border-black bg-white p-6 shadow-[4px_4px_0px_0px_#000]">
+        <h2 class="text-2xl font-bold uppercase tracking-tight border-b-2 border-black pb-2 mb-6">Card component</h2>
+        <p class="mb-6 font-mono text-sm">components/ui/Card.astro — add classes for accent backgrounds.</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <Card>
+            <h3 class="text-lg font-bold uppercase border-b-2 border-black pb-2 mb-2">Default</h3>
+            <p class="font-mono text-sm">Default card.</p>
+          </Card>
+          <Card class="bg-brand-secondary">
+            <h3 class="text-lg font-bold uppercase border-b-2 border-black pb-2 mb-2">Accent</h3>
+            <p class="font-mono text-sm">bg-brand-secondary</p>
+          </Card>
+          <Card class="bg-brand-primary">
+            <h3 class="text-lg font-bold uppercase border-b-2 border-black pb-2 mb-2">Accent</h3>
+            <p class="font-mono text-sm">bg-brand-primary</p>
+          </Card>
+        </div>
+        <pre class="mt-4 p-4 bg-gray-100 border-2 border-black font-mono text-xs overflow-x-auto"><code>&lt;Card&gt;...&lt;/Card&gt;
+&lt;Card class="bg-brand-primary"&gt;...&lt;/Card&gt;
+&lt;Card class="bg-brand-secondary"&gt;...&lt;/Card&gt;</code></pre>
+      </section>
+
+      <footer class="border-2 border-black bg-white p-6 shadow-[4px_4px_0px_0px_#000] text-center">
+        <a href="/" class="brutalist-btn text-sm py-2 px-4">Back to home</a>
+      </footer>
+    </div>
+  </main>
+</Layout>

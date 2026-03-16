@@ -48,6 +48,8 @@ const app_service_1 = require("./app.service");
 const prisma_module_1 = require("./prisma/prisma.module");
 const auth_module_1 = require("./auth/auth.module");
 const settings_module_1 = require("./settings/settings.module");
+const organizations_module_1 = require("./organizations/organizations.module");
+const invites_module_1 = require("./invites/invites.module");
 const bodyParser = __importStar(require("body-parser"));
 let AppModule = class AppModule {
     configure(consumer) {
@@ -65,6 +67,8 @@ exports.AppModule = AppModule = __decorate([
             prisma_module_1.PrismaModule,
             auth_module_1.AuthModule,
             settings_module_1.SettingsModule,
+            organizations_module_1.OrganizationsModule,
+            invites_module_1.InvitesModule,
         ],
         controllers: [app_controller_1.AppController],
         providers: [

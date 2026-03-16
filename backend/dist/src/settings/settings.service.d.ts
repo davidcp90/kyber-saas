@@ -9,10 +9,10 @@ export declare class SettingsService {
     constructor(prisma: PrismaService);
     getMe(userId: string): Promise<{
         user: {
-            id: string;
-            email: string;
             name: string;
             image: string | null;
+            id: string;
+            email: string;
             createdAt: Date;
         };
         preferences: {
@@ -22,9 +22,9 @@ export declare class SettingsService {
         };
     }>;
     updateProfile(userId: string, dto: UpdateProfileDto): Promise<{
-        id: string;
         name: string;
         image: string | null;
+        id: string;
     }>;
     updateEmail(userId: string, dto: UpdateEmailDto): Promise<{
         email: string;

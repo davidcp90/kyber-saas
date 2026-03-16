@@ -1,21 +1,24 @@
-FROM node:20-alpine AS build
+FROM node:20-alpine
 
-WORKDIR /usr/src/app
+WORKDIR /app
 
-COPY package*.json ./
-RUN npm install
+RUN corepack enable && corepack prepare pnpm@latest --activate
 
-COPY . .
-RUN npm run build
+# Copy workspace manifests first for layer caching
+COPY package.json pnpm-workspace.yaml ./
+COPY pnpm-lock.yaml* ./
+COPY frontend/package.json ./frontend/
+COPY backend/package.json ./backend/
 
-FROM node:20-alpine AS runtime
+RUN pnpm install
 
-WORKDIR /usr/src/app
-COPY --from=build /usr/src/app/dist ./dist
-COPY --from=build /usr/src/app/node_modules ./node_modules
-COPY --from=build /usr/src/app/package.json ./package.json
+# Source is provided by docker-compose volume mount in dev
+# Copy here so the image works standalone too
+COPY frontend ./frontend
+
+WORKDIR /app/frontend
 
 EXPOSE 4321
 ENV HOST=0.0.0.0
 ENV PORT=4321
-CMD ["node", "./dist/server/entry.mjs"]
+CMD ["pnpm", "run", "dev"]

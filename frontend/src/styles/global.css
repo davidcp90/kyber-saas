@@ -3,9 +3,10 @@
 @theme {
   --color-brand-black: #000000;
   --color-brand-white: #ffffff;
-  --color-brand-green: #00ff00;
-  --color-brand-pink: #ff00ff;
-  
+  /* Change these to switch brand colors; default primary=green, secondary=pink */
+  --color-brand-primary: #00ff00;
+  --color-brand-secondary: #ff00ff;
+
   --shadow-hard: 4px 4px 0px 0px #000;
 }
 
@@ -29,8 +30,20 @@
     @apply inline-block px-6 py-3 bg-brand-white text-brand-black border-2 border-brand-black font-bold uppercase hover:bg-brand-black hover:text-brand-white transition-colors duration-100 cursor-pointer;
     box-shadow: var(--shadow-hard);
   }
-  
-  .brutalist-btn:active {
+
+  .brutalist-btn-brand-primary {
+    @apply inline-block px-6 py-3 bg-brand-primary text-brand-black border-2 border-brand-black font-bold uppercase hover:bg-brand-black hover:text-brand-primary transition-colors duration-100 cursor-pointer;
+    box-shadow: var(--shadow-hard);
+  }
+
+  .brutalist-btn-brand-secondary {
+    @apply inline-block px-6 py-3 bg-brand-secondary text-brand-black border-2 border-brand-black font-bold uppercase hover:bg-brand-black hover:text-brand-secondary transition-colors duration-100 cursor-pointer;
+    box-shadow: var(--shadow-hard);
+  }
+
+  .brutalist-btn:active,
+  .brutalist-btn-brand-primary:active,
+  .brutalist-btn-brand-secondary:active {
     box-shadow: 2px 2px 0px 0px #000;
     transform: translate(2px, 2px);
   }

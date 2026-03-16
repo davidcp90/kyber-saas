@@ -1,0 +1,133 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import { createAuthClient } from "better-auth/client"
+import { OrgSwitcher } from '../../../components/features/OrgSwitcher';
+import { OrgInfoForm } from '../../../components/features/settings/OrgInfoForm';
+import { MembersTable } from '../../../components/features/settings/MembersTable';
+import { InviteManager } from '../../../components/features/settings/InviteManager';
+import { DeleteOrgForm } from '../../../components/features/settings/DeleteOrgForm';
+
+const authClient = createAuthClient({
+    baseURL: "http://localhost:3000"
+})
+
+const cookie = Astro.request.headers.get('cookie');
+const { data: session } = await authClient.getSession({
+    fetchOptions: {
+        headers: { cookie: cookie || '' }
+    }
+});
+
+if (!session) {
+    return Astro.redirect('/login');
+}
+
+const orgRes = await fetch('http://localhost:3000/api/v1/organizations/me', {
+    headers: { cookie: cookie || '' },
+});
+
+if (!orgRes.ok) {
+    const body = await orgRes.json().catch(() => ({}));
+    const isNoActiveOrg =
+        body?.message?.error === 'NO_ACTIVE_ORG' ||
+        body?.error === 'NO_ACTIVE_ORG';
+    if (isNoActiveOrg) {
+        return Astro.redirect('/onboarding');
+    }
+    return Astro.redirect('/dashboard');
+}
+
+const orgData = await orgRes.json();
+
+if (orgData.role === 'MEMBER') {
+    return Astro.redirect('/dashboard');
+}
+
+const [membersRes, invitesRes] = await Promise.all([
+    fetch('http://localhost:3000/api/v1/organizations/me/members', {
+        headers: { cookie: cookie || '' },
+    }),
+    fetch('http://localhost:3000/api/v1/organizations/me/invites', {
+        headers: { cookie: cookie || '' },
+    }),
+]);
+
+const members = membersRes.ok ? await membersRes.json() : [];
+const invites = invitesRes.ok ? await invitesRes.json() : [];
+---
+
+<Layout title="Org Settings | Kyber SaaS">
+  <div class="flex min-h-screen">
+    <aside class="w-64 bg-black text-white p-6 hidden md:block border-r-2 border-white">
+      <h2 class="text-2xl font-black uppercase mb-8">Kyber</h2>
+      <div class="mb-6">
+        <OrgSwitcher
+          client:load
+          currentOrgId={orgData.id}
+          currentOrgName={orgData.name}
+        />
+      </div>
+      <nav class="space-y-4">
+        <a href="/dashboard" class="block font-mono hover:text-brand-primary p-2">Dashboard</a>
+        <a href="/dashboard/settings" class="block font-mono hover:text-brand-primary p-2">Settings</a>
+        <a href="/dashboard/settings/organization" class="block font-mono bg-white text-black p-2 border-2 border-white">Org Settings</a>
+      </nav>
+    </aside>
+
+    <main class="flex-1 p-8 bg-gray-50">
+      <header class="flex justify-between items-center mb-8 border-b-2 border-black pb-4">
+        <h1 class="text-3xl font-bold uppercase">Organization Settings</h1>
+        <div class="flex items-center gap-4">
+          <span class="font-mono text-sm hidden sm:inline">{session.user.email}</span>
+          <button id="logout-btn" class="brutalist-btn text-sm py-2 px-4 shadow-[2px_2px_0px_0px_#000]">Logout</button>
+        </div>
+      </header>
+
+      <div class="flex flex-col gap-8 max-w-3xl">
+        <OrgInfoForm
+          client:load
+          org={{
+            id: orgData.id,
+            name: orgData.name,
+            slug: orgData.slug,
+            memberCount: orgData.memberCount,
+          }}
+        />
+
+        <MembersTable
+          client:load
+          members={members}
+          currentUserId={session.user.id}
+          currentUserRole={orgData.role}
+        />
+
+        <InviteManager
+          client:load
+          invites={invites}
+        />
+
+        <DeleteOrgForm
+          client:load
+          orgName={orgData.name}
+        />
+      </div>
+    </main>
+  </div>
+
+  <script>
+    import { createAuthClient } from "better-auth/client"
+    const authClient = createAuthClient({
+        baseURL: "http://localhost:3000"
+    })
+
+    document.getElementById('logout-btn')?.addEventListener('click', async () => {
+        await authClient.signOut({
+            fetchOptions: {
+                onSuccess: () => {
+                    window.location.href = "/login";
+                }
+            }
+        });
+    });
+  </script>
+</Layout>

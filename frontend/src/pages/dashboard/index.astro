@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import { createAuthClient } from "better-auth/client"
+import { OrgSwitcher } from '../../components/features/OrgSwitcher';
 
 const authClient = createAuthClient({
     baseURL: "http://localhost:3000"
@@ -19,22 +20,57 @@ const { data: session } = await authClient.getSession({
 if (!session) {
     return Astro.redirect('/login');
 }
+
+// Onboarding gate: check for active org
+const orgRes = await fetch('http://localhost:3000/api/v1/organizations/me', {
+    headers: { cookie: cookie || '' },
+});
+
+let orgData: any = null;
+
+if (!orgRes.ok) {
+    const body = await orgRes.json().catch(() => ({}));
+    const isNoActiveOrg =
+        body?.message?.error === 'NO_ACTIVE_ORG' ||
+        body?.error === 'NO_ACTIVE_ORG';
+    if (isNoActiveOrg) {
+        return Astro.redirect('/onboarding');
+    }
+} else {
+    orgData = await orgRes.json();
+}
 ---
 
 <Layout title="Dashboard | Kyber SaaS">
   <div class="flex min-h-screen">
     <aside class="w-64 bg-black text-white p-6 hidden md:block border-r-2 border-white">
       <h2 class="text-2xl font-black uppercase mb-8">Kyber</h2>
+      {orgData && (
+        <div class="mb-6">
+          <OrgSwitcher
+            client:load
+            currentOrgId={orgData.id}
+            currentOrgName={orgData.name}
+          />
+        </div>
+      )}
       <nav class="space-y-4">
         <a href="/dashboard" class="block font-mono bg-white text-black p-2 border-2 border-white">Dashboard</a>
-        <a href="#" class="block font-mono hover:text-brand-green">Settings</a>
-        <a href="#" class="block font-mono hover:text-brand-pink">Profile</a>
+        <a href="/dashboard/settings" class="block font-mono hover:text-brand-primary p-2">Settings</a>
+        {orgData?.role === 'ADMIN' && (
+          <a href="/dashboard/settings/organization" class="block font-mono hover:text-brand-primary p-2">Org Settings</a>
+        )}
       </nav>
     </aside>
 
     <main class="flex-1 p-8 bg-gray-50">
       <header class="flex justify-between items-center mb-8 border-b-2 border-black pb-4">
-        <h1 class="text-3xl font-bold uppercase">Dashboard</h1>
+        <div>
+          <h1 class="text-3xl font-bold uppercase">Dashboard</h1>
+          {orgData && (
+            <p class="font-mono text-sm text-gray-600 mt-1">{orgData.name}</p>
+          )}
+        </div>
         <div class="flex items-center gap-4">
             <span class="font-mono text-sm hidden sm:inline">{session.user.email}</span>
             <button id="logout-btn" class="brutalist-btn text-sm py-2 px-4 shadow-[2px_2px_0px_0px_#000]">Logout</button>
@@ -46,16 +82,16 @@ if (!session) {
           <h3 class="text-xl font-bold mb-2 uppercase border-b-2 border-black pb-2">Total Users</h3>
           <p class="text-4xl font-mono">1,234</p>
         </div>
-        <div class="brutalist-card bg-brand-pink">
+        <div class="brutalist-card bg-brand-secondary">
           <h3 class="text-xl font-bold mb-2 uppercase border-b-2 border-black pb-2">Revenue</h3>
           <p class="text-4xl font-mono">$12.4k</p>
         </div>
-        <div class="brutalist-card bg-brand-green">
+        <div class="brutalist-card bg-brand-primary">
           <h3 class="text-xl font-bold mb-2 uppercase border-b-2 border-black pb-2">Active Sessions</h3>
           <p class="text-4xl font-mono">89</p>
         </div>
       </div>
-      
+
       <div class="mt-12 brutalist-card bg-white">
           <h2 class="text-2xl font-black uppercase mb-4 border-b-2 border-black pb-2">Project Stats</h2>
           <div class="overflow-x-auto">
@@ -70,17 +106,17 @@ if (!session) {
                   <tbody>
                       <tr class="border-b-2 border-black hover:bg-gray-100">
                           <td class="py-2">Backend API</td>
-                          <td class="py-2 text-brand-green font-bold">LIVE</td>
+                          <td class="py-2 text-brand-primary font-bold">LIVE</td>
                           <td class="py-2">80%</td>
                       </tr>
                       <tr class="border-b-2 border-black hover:bg-gray-100">
                           <td class="py-2">Frontend UI</td>
-                          <td class="py-2 text-brand-pink font-bold">STAGING</td>
+                          <td class="py-2 text-brand-secondary font-bold">STAGING</td>
                           <td class="py-2">95%</td>
                       </tr>
                       <tr class="border-b-2 border-black hover:bg-gray-100">
                           <td class="py-2">Infrastructure</td>
-                          <td class="py-2 text-brand-green font-bold">LIVE</td>
+                          <td class="py-2 text-brand-primary font-bold">LIVE</td>
                           <td class="py-2">100%</td>
                       </tr>
                   </tbody>
@@ -89,7 +125,7 @@ if (!session) {
       </div>
     </main>
   </div>
-  
+
   <script>
       import { createAuthClient } from "better-auth/client"
       const authClient = createAuthClient({

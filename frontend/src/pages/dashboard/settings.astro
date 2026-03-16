@@ -1,0 +1,127 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { createAuthClient } from "better-auth/client"
+import { ProfileForm } from '../../components/features/settings/ProfileForm';
+import { AccountForm } from '../../components/features/settings/AccountForm';
+import { NotificationsForm } from '../../components/features/settings/NotificationsForm';
+import { DangerZoneForm } from '../../components/features/settings/DangerZoneForm';
+import { OrgSwitcher } from '../../components/features/OrgSwitcher';
+
+const authClient = createAuthClient({
+    baseURL: "http://localhost:3000"
+})
+
+// Server-side session check
+const cookie = Astro.request.headers.get('cookie');
+const { data: session } = await authClient.getSession({
+    fetchOptions: {
+        headers: {
+            cookie: cookie || ''
+        }
+    }
+});
+
+if (!session) {
+    return Astro.redirect('/login');
+}
+
+// Onboarding gate
+const orgRes = await fetch('http://localhost:3000/api/v1/organizations/me', {
+    headers: { cookie: cookie || '' },
+});
+
+let orgData: any = null;
+
+if (!orgRes.ok) {
+    const body = await orgRes.json().catch(() => ({}));
+    const isNoActiveOrg =
+        body?.message?.error === 'NO_ACTIVE_ORG' ||
+        body?.error === 'NO_ACTIVE_ORG';
+    if (isNoActiveOrg) {
+        return Astro.redirect('/onboarding');
+    }
+} else {
+    orgData = await orgRes.json();
+}
+
+// Fetch settings data server-side
+const settingsRes = await fetch('http://localhost:3000/api/v1/settings/me', {
+    headers: { cookie: cookie || '' },
+});
+const settingsData = settingsRes.ok ? await settingsRes.json() : null;
+
+const user = settingsData?.user ?? session.user;
+const preferences = settingsData?.preferences ?? {
+    emailMarketing: true,
+    emailProductUpdates: true,
+    emailSecurityAlerts: true,
+};
+---
+
+<Layout title="Settings | Kyber SaaS">
+  <div class="flex min-h-screen">
+    <aside class="w-64 bg-black text-white p-6 hidden md:block border-r-2 border-white">
+      <h2 class="text-2xl font-black uppercase mb-8">Kyber</h2>
+      {orgData && (
+        <div class="mb-6">
+          <OrgSwitcher
+            client:load
+            currentOrgId={orgData.id}
+            currentOrgName={orgData.name}
+          />
+        </div>
+      )}
+      <nav class="space-y-4">
+        <a href="/dashboard" class="block font-mono hover:text-brand-primary p-2">Dashboard</a>
+        <a href="/dashboard/settings" class="block font-mono bg-white text-black p-2 border-2 border-white">Settings</a>
+        {orgData?.role === 'ADMIN' && (
+          <a href="/dashboard/settings/organization" class="block font-mono hover:text-brand-primary p-2">Org Settings</a>
+        )}
+      </nav>
+    </aside>
+
+    <main class="flex-1 p-8 bg-gray-50">
+      <header class="flex justify-between items-center mb-8 border-b-2 border-black pb-4">
+        <h1 class="text-3xl font-bold uppercase">Settings</h1>
+        <div class="flex items-center gap-4">
+          <span class="font-mono text-sm hidden sm:inline">{session.user.email}</span>
+          <button id="logout-btn" class="brutalist-btn text-sm py-2 px-4 shadow-[2px_2px_0px_0px_#000]">Logout</button>
+        </div>
+      </header>
+
+      <div class="flex flex-col gap-8 max-w-2xl">
+        <ProfileForm
+          client:load
+          initialName={user.name}
+          initialImage={user.image ?? null}
+        />
+
+        <AccountForm client:load />
+
+        <NotificationsForm
+          client:load
+          initialPreferences={preferences}
+        />
+
+        <DangerZoneForm client:load />
+      </div>
+    </main>
+  </div>
+
+  <script>
+    import { createAuthClient } from "better-auth/client"
+    const authClient = createAuthClient({
+        baseURL: "http://localhost:3000"
+    })
+
+    document.getElementById('logout-btn')?.addEventListener('click', async () => {
+        await authClient.signOut({
+            fetchOptions: {
+                onSuccess: () => {
+                    window.location.href = "/login";
+                }
+            }
+        });
+    });
+  </script>
+</Layout>
